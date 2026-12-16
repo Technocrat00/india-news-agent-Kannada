@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ಭಾರತ ಸುದ್ದಿ — India News</title>
+  <style>
+    /* ── Reset & Base ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --saffron:  #FF9933;
+      --white:    #FFFFFF;
+      --green:    #138808;
+      --navy:     #000080;
+      --bg:       #f4f6f9;
+      --surface:  #ffffff;
+      --border:   #e2e6ea;
+      --text:     #1a1a2e;
+      --muted:    #6c757d;
+      --card-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      --radius:   10px;
+    }
+
+    body {
+      font-family: 'Noto Sans Kannada', 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── Header ─────────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--saffron) 0%, #e67e00 50%, var(--green) 100%);
+      color: white;
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 24px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-flag { font-size: 2.4rem; line-height: 1; }
+
+    .header-text h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    .header-text p {
+      font-size: 0.85rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    /* ── Tab bar ────────────────────────────────────────────────── */
+    .tabs-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px 24px 20px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      background: rgba(255,255,255,0.22);
+      border: 1.5px solid rgba(255,255,255,0.4);
+      color: white;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .tab:hover { background: rgba(255,255,255,0.35); }
+
+    .tab.active {
+      background: white;
+      color: var(--navy);
+      border-color: white;
+    }
+
+    .tab-trending {
+      background: rgba(255,80,0,0.35);
+      border-color: rgba(255,160,0,0.7);
+    }
+
+    .tab-trending.active {
+      background: #ff6b00;
+      color: white;
+      border-color: #ff6b00;
+    }
+
+    .trending-badge {
+      display: inline-block;
+      background: #ff6b00;
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── Search bar ─────────────────────────────────────────────── */
+    .search-wrap {
+      max-width: 1100px;
+      margin: 24px auto 0;
+      padding: 0 24px;
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 10px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: transparent;
+    }
+
+    .search-bar input::placeholder { color: var(--muted); }
+
+    .search-bar button {
+      background: var(--saffron);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 20px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+
+    .search-bar button:hover { background: #e07b00; }
+
+    /* ── Mic button ─────────────────────────────────────────────── */
+    #micBtn {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    #micBtn:hover { background: #fff3e0; border-color: var(--saffron); }
+
+    #micBtn.listening {
+      background: #fff0f0;
+      border-color: #e53935;
+      animation: mic-pulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes mic-pulse {
+      0%, 100% { transform: scale(1);   box-shadow: 0 0 0 0 rgba(229,57,53,0.4); }
+      50%       { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(229,57,53,0); }
+    }
+
+    #micHint {
+      max-width: 1100px;
+      margin: 6px auto 0;
+      padding: 0 24px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    #micHint.listening { color: #e53935; font-weight: 600; }
+
+    /* ── Main content ───────────────────────────────────────────── */
+    main {
+      max-width: 1100px;
+      margin: 24px auto 40px;
+      padding: 0 24px;
+    }
+
+    /* ── Section header ─────────────────────────────────────────── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-badge {
+      background: var(--saffron);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 2px 10px;
+    }
+
+    .refresh-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .refresh-btn:hover { border-color: var(--saffron); color: var(--saffron); }
+
+    /* ── News grid ──────────────────────────────────────────────── */
+    .news-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 18px;
+    }
+
+    /* ── News card ──────────────────────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--card-shadow);
+      transition: box-shadow 0.15s, transform 0.1s;
+      text-decoration: none;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      transform: translateY(-2px);
+    }
+
+    .card-img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: #f0f0f0;
+      display: block;
+    }
+
+    .card-img-placeholder {
+      width: 100%;
+      height: 160px;
+      background: linear-gradient(135deg, #fff3e0, #e8f5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+
+    .card-body { padding: 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .card-source {
+      background: #eef2ff;
+      color: var(--navy);
+      border-radius: 5px;
+      padding: 2px 8px;
+      font-weight: 600;
+      font-size: 0.72rem;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      flex: 1;
+      line-height: 1.55;
+    }
+
+    .card-link {
+      display: inline-block;
+      background: var(--green);
+      color: white;
+      text-decoration: none;
+      border-radius: 7px;
+      padding: 7px 16px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      align-self: flex-start;
+      transition: background 0.15s;
+    }
+
+    .card-link:hover { background: #0d6b05; }
+
+    /* ── States ─────────────────────────────────────────────────── */
+    .state-box {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .state-box .icon { font-size: 2.8rem; margin-bottom: 12px; }
+    .state-box p { font-size: 0.95rem; }
+
+    .spinner {
+      display: inline-block;
+      width: 36px;
+      height: 36px;
+      border: 4px solid #e9ecef;
+      border-top-color: var(--saffron);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin-bottom: 14px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-box {
+      background: #fff5f5;
+      border: 1.5px solid #ffc9c9;
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+      color: #c0392b;
+      font-size: 0.9rem;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────────────────────────────── -->
+<header>
+  <div class="header-inner">
+    <div class="header-flag">🇮🇳</div>
+    <div class="header-text">
+      <h1>ಭಾರತ ಸುದ್ದಿ</h1>
+      <p>India Daily News · ಕನ್ನಡದಲ್ಲಿ ಭಾರತದ ಇಂದಿನ ಸುದ್ದಿ</p>
+    </div>
+  </div>
+  <div class="tabs-wrap">
+    <button class="tab tab-trending" data-mode="trending" data-category="">🔥 ಟ್ರೆಂಡಿಂಗ್</button>
+    <button class="tab active" data-mode="headlines" data-category="general">🗞️ ಸಾಮಾನ್ಯ</button>
+    <button class="tab" data-mode="headlines" data-category="nation">🏛️ ರಾಷ್ಟ್ರೀಯ</button>
+    <button class="tab" data-mode="headlines" data-category="world">🌍 ವಿಶ್ವ</button>
+    <button class="tab" data-mode="headlines" data-category="business">💼 ವ್ಯಾಪಾರ</button>
+    <button class="tab" data-mode="headlines" data-category="technology">💻 ತಂತ್ರಜ್ಞಾನ</button>
+    <button class="tab" data-mode="headlines" data-category="sports">🏏 ಕ್ರೀಡೆ</button>
+    <button class="tab" data-mode="headlines" data-category="entertainment">🎬 ಮನರಂಜನೆ</button>
+    <button class="tab" data-mode="headlines" data-category="health">🏥 ಆರೋಗ್ಯ</button>
+    <button class="tab" data-mode="karnataka" data-category="">🏔️ ಕರ್ನಾಟಕ</button>
+  </div>
+</header>
+
+<!-- ── SEARCH ──────────────────────────────────────────────────────────── -->
+<div class="search-wrap">
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="ಸುದ್ದಿ ಹುಡುಕಿ — IPL, RBI, Bengaluru, election..." />
+    <button id="micBtn" title="ಧ್ವನಿ ಹುಡುಕಾಟ — Voice Search">🎤</button>
+    <button id="searchBtn">🔍 ಹುಡುಕಿ</button>
+  </div>
+</div>
+<div id="micHint"></div>
+
+<!-- ── MAIN ────────────────────────────────────────────────────────────── -->
+<main>
+  <div class="section-header">
+    <div class="section-title">
+      <span id="sectionIcon">🗞️</span>
+      <span id="sectionTitle">ಸಾಮಾನ್ಯ ಸುದ್ದಿ</span>
+      <span class="count-badge" id="countBadge" style="display:none"></span>
+    </div>
+    <button class="refresh-btn" id="refreshBtn">↺ ರಿಫ್ರೆಶ್</button>
+  </div>
+
+  <div id="newsContainer">
+    <div class="state-box">
+      <div class="spinner"></div>
+      <p>ಸುದ್ದಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  ಮೂಲ: GNews.io · ಸುದ್ದಿ ಭಾರತ &amp; ಕರ್ನಾಟಕ · India News Agent v0.1.0
+</footer>
+
+<script>
+  /* ── State ─────────────────────────────────────────────────────── */
+  // All API calls go through our local Express server — API key stays server-side.
+  const API_BASE = '';   // same origin, e.g. http://localhost:3000
+
+  const CATEGORY_KN = {
+    general:       '🗞️ ಸಾಮಾನ್ಯ ಸುದ್ದಿ',
+    nation:        '🏛️ ರಾಷ್ಟ್ರೀಯ ಸುದ್ದಿ',
+    world:         '🌍 ವಿಶ್ವ ಸುದ್ದಿ',
+    business:      '💼 ವ್ಯಾಪಾರ',
+    technology:    '💻 ತಂತ್ರಜ್ಞಾನ',
+    sports:        '🏏 ಕ್ರೀಡೆ',
+    entertainment: '🎬 ಮನರಂಜನೆ',
+    health:        '🏥 ಆರೋಗ್ಯ',
+    science:       '🔬 ವಿಜ್ಞಾನ',
+  };
+
+  let currentMode     = 'headlines';
+  let currentCategory = 'general';
+
+  /* ── DOM refs ───────────────────────────────────────────────────── */
+  const container    = document.getElementById('newsContainer');
+  const countBadge   = document.getElementById('countBadge');
+  const sectionTitle = document.getElementById('sectionTitle');
+  const sectionIcon  = document.getElementById('sectionIcon');
+  const searchInput  = document.getElementById('searchInput');
+  const searchBtn    = document.getElementById('searchBtn');
+  const refreshBtn   = document.getElementById('refreshBtn');
+
+  /* ── Boot ───────────────────────────────────────────────────────── */
+  loadNews();
+
+  /* ── Tabs ───────────────────────────────────────────────────────── */
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentMode     = tab.dataset.mode;
+      currentCategory = tab.dataset.category || '';
+      searchInput.value = '';
+      loadNews();
+    });
+  });
+
+  /* ── Refresh ────────────────────────────────────────────────────── */
+  refreshBtn.addEventListener('click', loadNews);
+
+  function isKannada(text) {
+    return /[\u0C80-\u0CFF]/.test(text);
+  }
+
+  // Translate via our Express server → Google Translate (accurate, handles typos too)
+  async function translateToEnglish(text) {
+    if (!isKannada(text)) return text;
+    try {
+      const r = await fetch(`/api/translate?text=${encodeURIComponent(text)}`);
+      const data = await r.json();
+      return data.translated || text;
+    } catch {
+      return text; // fallback: use original if network fails
+    }
+  }
+
+  /* ── Search ─────────────────────────────────────────────────────── */
+  searchBtn.addEventListener('click', doSearch);
+  searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+
+  async function doSearch() {
+    const raw = searchInput.value.trim();
+    if (!raw) return;
+
+    let q = raw;
+    if (isKannada(raw)) {
+      micHint.textContent = '🔄 ಕನ್ನಡದಿಂದ ಇಂಗ್ಲಿಷ್‌ಗೆ ಭಾಷಾಂತರಿಸಲಾಗುತ್ತಿದೆ...';
+      q = await translateToEnglish(raw);
+      searchInput.value = q;
+      micHint.textContent = `✅ ಭಾಷಾಂತರ: "${q}"`;
+      setTimeout(() => { if (micHint.textContent.startsWith('✅')) micHint.textContent = ''; }, 4000);
+    }
+
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    currentMode     = 'search';
+    currentCategory = q;
+    loadNews();
+  }
+
+  /* ── Voice / Mic search ─────────────────────────────────────────── */
+  const micBtn  = document.getElementById('micBtn');
+  const micHint = document.getElementById('micHint');
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    // Browser doesn't support it — hide the button gracefully
+    micBtn.style.display = 'none';
+  } else {
+    const recognition = new SpeechRecognition();
+    recognition.continuous     = true;   // keep listening across pauses
+    recognition.interimResults = true;
+    recognition.lang           = 'kn-IN'; // accepts both Kannada and English
+    recognition.maxAlternatives = 1;
+
+    let isListening   = false;
+    let finalTranscript = '';  // accumulates confirmed words across pauses
+
+    micBtn.addEventListener('click', () => {
+      if (isListening) {
+        recognition.stop();
+        return;
+      }
+      try {
+        recognition.start();
+      } catch(e) {
+        micHint.textContent = '❌ ಮೈಕ್ ಆರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಪ್ರಯತ್ನಿಸಿ.';
+      }
+    });
+
+    recognition.onstart = () => {
+      isListening     = true;
+      finalTranscript = '';
+      micBtn.classList.add('listening');
+      micBtn.textContent = '⏹️';
+      micHint.textContent = '🎤 ಮಾತನಾಡಿ... ನಿಲ್ಲಿಸಿದ ನಂತರ ⏹️ ಒತ್ತಿ ಹುಡುಕಿ — ಕನ್ನಡ / English ಎರಡೂ ಸ್ವೀಕಾರಾರ್ಹ';
+      micHint.classList.add('listening');
+      searchInput.value = '';
+      searchInput.placeholder = 'ಮಾತನಾಡುತ್ತಿದ್ದೀರಿ — ಎಷ್ಟು ಬೇಕಾದರೂ ಮಾತನಾಡಿ...';
+    };
+
+    recognition.onresult = (event) => {
+      // Separate final (confirmed) from interim (still processing) results
+      let interim = '';
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += t + ' ';
+        } else {
+          interim = t;
+        }
+      }
+      // Show combined live text: confirmed + what's still being processed
+      searchInput.value = (finalTranscript + interim).trim();
+
+      // Update hint with live word count so user knows it's capturing
+      const wordCount = searchInput.value.split(/\s+/).filter(Boolean).length;
+      micHint.textContent = `🎤 ${wordCount} ಪದ${wordCount !== 1 ? 'ಗಳು' : ''} ಕೇಳಿಸಿದೆ — ⏹️ ಒತ್ತಿ ಹುಡುಕಿ`;
+    };
+
+    recognition.onerror = (event) => {
+      const msgs = {
+        'not-allowed':  '❌ ಮೈಕ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ನಲ್ಲಿ ಅನುಮತಿಸಿ.',
+        'no-speech':    '🔇 ಧ್ವನಿ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೊಮ್ಮೆ ಪ್ರಯತ್ನಿಸಿ.',
+        'network':      '📡 ನೆಟ್‌ವರ್ಕ್ ದೋಷ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ.',
+        'audio-capture':'🎙️ ಮೈಕ್ರೋಫೋನ್ ಲಭ್ಯವಿಲ್ಲ.',
+      };
+      micHint.textContent = msgs[event.error] || `❌ ದೋಷ: ${event.error}`;
+      micHint.classList.remove('listening');
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+      micBtn.classList.remove('listening');
+      micBtn.textContent = '🎤';
+      searchInput.placeholder = 'ಸುದ್ದಿ ಹುಡುಕಿ — IPL, RBI, Bengaluru, election...';
+
+      // Auto-search: put the raw transcript in the input, let doSearch translate it
+      const raw = (finalTranscript || searchInput.value).trim();
+      if (raw && !micHint.textContent.startsWith('❌')) {
+        searchInput.value = raw;
+        micHint.textContent = `🎤 ಕೇಳಿಸಿದ್ದು: "${raw}" — ಭಾಷಾಂತರಿಸಲಾಗುತ್ತಿದೆ...`;
+        micHint.classList.remove('listening');
+        setTimeout(() => doSearch(), 300);
+      }
+
+      // Clear hint after 6s
+      setTimeout(() => {
+        if (!micHint.textContent.startsWith('❌') && !micHint.textContent.startsWith('📡') && !micHint.textContent.startsWith('🎙️')) {
+          micHint.textContent = '';
+        }
+      }, 6000);
+    };
+  }
+
+  /* ── Core fetch — calls our Express /api/* endpoints ───────────── */
+  async function loadNews() {
+    renderLoading();
+
+    let url   = '';
+    let label = '';
+
+    if (currentMode === 'trending') {
+      url   = `${API_BASE}/api/trending?count=20`;
+      label = '🔥 ಟ್ರೆಂಡಿಂಗ್ ಸುದ್ದಿ';
+    } else if (currentMode === 'headlines') {
+      url   = `${API_BASE}/api/headlines?category=${encodeURIComponent(currentCategory)}&count=10`;
+      label = CATEGORY_KN[currentCategory] || currentCategory;
+    } else if (currentMode === 'karnataka') {
+      url   = `${API_BASE}/api/karnataka?count=10`;
+      label = '🏔️ ಕರ್ನಾಟಕ ಸುದ್ದಿಗಳು';
+    } else if (currentMode === 'search') {
+      url   = `${API_BASE}/api/search?query=${encodeURIComponent(currentCategory)}&count=10`;
+      label = `🔍 "${currentCategory}" ಕುರಿತು ಸುದ್ದಿ`;
+    }
+
+    // Update section heading
+    const parts = label.trim().match(/^(\S+)\s*(.*)/);
+    if (parts) {
+      sectionIcon.textContent  = parts[1];
+      sectionTitle.textContent = parts[2] || parts[1];
+    } else {
+      sectionIcon.textContent  = '📰';
+      sectionTitle.textContent = label;
+    }
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({ error: `HTTP ${res.status}` }));
+        throw new Error(body.error || `HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      renderArticles(data.articles || [], data.totalArticles || 0);
+    } catch (err) {
+      renderError(err.message);
+    }
+  }
+
+  /* ── Renderers ──────────────────────────────────────────────────── */
+  function renderLoading() {
+    countBadge.style.display = 'none';
+    container.innerHTML = `
+      <div class="state-box">
+        <div class="spinner"></div>
+        <p>ಸುದ್ದಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ...</p>
+      </div>`;
+  }
+
+  function renderError(msg) {
+    countBadge.style.display = 'none';
+    container.innerHTML = `
+      <div class="error-box">
+        ❌ ಸುದ್ದಿ ತರಲು ದೋಷ ಸಂಭವಿಸಿದೆ.<br/>
+        <small style="opacity:0.75">${escHtml(msg)}</small>
+      </div>`;
+  }
+
+  function renderArticles(articles, total) {
+    if (!articles.length) {
+      countBadge.style.display = 'none';
+      container.innerHTML = `
+        <div class="state-box">
+          <div class="icon">📭</div>
+          <p>ಯಾವುದೇ ಸುದ್ದಿ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಪ್ರಯತ್ನಿಸಿ.</p>
+        </div>`;
+      return;
+    }
+
+    countBadge.textContent   = `${articles.length} ಸುದ್ದಿ`;
+    countBadge.style.display = '';
+
+    const isTrending = currentMode === 'trending';
+
+    const cards = articles.map((a, i) => {
+      const date = new Date(a.publishedAt).toLocaleDateString('kn-IN', {
+        day: 'numeric', month: 'long', year: 'numeric',
+      });
+
+      const imgHtml = a.image
+        ? `<img class="card-img" src="${escHtml(a.image)}" alt="" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="card-img-placeholder" style="display:none">🗞️</div>`
+        : `<div class="card-img-placeholder">🗞️</div>`;
+
+      const desc = a.description
+        ? escHtml(a.description)
+        : '<em style="color:#aaa">ವಿವರ ಲಭ್ಯವಿಲ್ಲ</em>';
+
+      const trendBadge = isTrending
+        ? `<span class="trending-badge">🔥 #${i + 1} ಟ್ರೆಂಡ್</span>`
+        : '';
+
+      return `
+        <a class="card" href="${escHtml(a.url)}" target="_blank" rel="noopener">
+          ${imgHtml}
+          <div class="card-body">
+            <div class="card-meta">
+              <span class="card-source">${escHtml(a.source?.name || 'ಮೂಲ ತಿಳಿಯಿಲ್ಲ')}${trendBadge}</span>
+              <span>📅 ${date}</span>
+            </div>
+            <div class="card-title">${escHtml(a.title)}</div>
+            <div class="card-desc">${desc}</div>
+            <span class="card-link">ಸಂಪೂರ್ಣ ಓದಿ →</span>
+          </div>
+        </a>`;
+    }).join('');
+
+    container.innerHTML = `<div class="news-grid">${cards}</div>`;
+  }
+
+  /* ── Utils ──────────────────────────────────────────────────────── */
+  function escHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>
